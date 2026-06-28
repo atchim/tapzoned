@@ -1,0 +1,91 @@
+default_install_hook_types:
+  - pre-commit
+  - commit-msg
+# Hooks without an explicit `stages` default to running at every installed
+# stage. Pin file hooks to pre-commit so they don't re-run at commit-msg
+# (where they'd be handed `.git/COMMIT_EDITMSG`); conventional-pre-commit
+# opts back into commit-msg explicitly.
+default_stages:
+  - pre-commit
+repos:
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.4.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: []
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+      - id: check-case-conflict
+      - id: check-executables-have-shebangs
+      - id: check-merge-conflict
+      - id: check-shebang-scripts-are-executable
+      - id: check-toml
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: fix-byte-order-marker
+      - id: forbid-submodules
+      - id: mixed-line-ending
+      - id: trailing-whitespace
+  - repo: local
+    hooks:
+      # rustfmt and clippy honor the toolchain pinned in
+      # `rust-toolchain.toml`, so call the system cargo directly rather than
+      # pinning a separate hook revision. cargo formats and lints the whole
+      # crate, not individual files, hence `pass_filenames: false`.
+      - id: cargo-fmt
+        name: cargo fmt
+        entry: cargo fmt
+        language: system
+        types: [rust]
+        pass_filenames: false
+      - id: cargo-clippy
+        name: cargo clippy
+        entry: cargo clippy -- -D warnings
+        language: system
+        types: [rust]
+        pass_filenames: false
+  - repo: https://github.com/ComPWA/taplo-pre-commit
+    rev: v0.9.3
+    hooks:
+      # cargo owns Cargo.lock's layout and regenerates it; let taplo skip it
+      # so the two don't fight over formatting.
+      - id: taplo-format
+        exclude: ^Cargo\.lock$
+      # `--no-schema` works around a catalog-decode crash in taplo 0.9.3;
+      # drop it once the wrapper ships taplo 0.10. SEE: docs/adr/0001.
+      - id: taplo-lint
+        args: [--no-schema]
+  - repo: https://github.com/rbubley/mirrors-prettier
+    rev: v3.8.3
+    hooks:
+      - id: prettier
+        additional_dependencies:
+          - prettier@3.8.3
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: v0.22.1
+    hooks:
+      - id: markdownlint-cli2
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.4.2
+    hooks:
+      - id: codespell
+  - repo: https://github.com/editorconfig-checker/editorconfig-checker.python
+    rev: 3.6.1
+    hooks:
+      - id: editorconfig-checker
+        # Markdown formatting is owned by prettier, which uses its own
+        # indent conventions (3-space list continuation under `1. `) that
+        # editorconfig-checker rejects as not-a-multiple-of-2. Final newline
+        # and trailing whitespace are still covered by pre-commit-hooks.
+        exclude: \.md$
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.38.0
+    hooks:
+      - id: yamllint
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks

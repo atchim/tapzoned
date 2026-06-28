@@ -47,7 +47,7 @@ impl Default for Config {
 
 impl Config {
   // Read `$XDG_CONFIG_HOME/tapzoned/config.toml`, falling back to defaults
-  // when it is absent or unparseable.
+  // when it is absent or unparsable.
   fn load() -> Self {
     config_path()
       .and_then(|path| std::fs::read_to_string(path).ok())

@@ -64,6 +64,17 @@ Optional. Copy [`tapzoned.example.toml`](tapzoned.example.toml) to
 `~/.config/tapzoned/config.toml` and tune the tap window and zone sizes; any
 omitted key keeps its default.
 
+## 🛠️ Development
+
+This repo uses [pre-commit](https://pre-commit.com). After cloning:
+
+    pre-commit install --install-hooks
+
+The hooks run `cargo fmt` and `cargo clippy -- -D warnings`, format TOML and
+Markdown, and apply a hygiene battery (trailing whitespace, end-of-file fixes,
+merge-conflict and secret scanning) on commit; the commit message is checked
+against Conventional Commits.
+
 ## 📄 License
 
 [MIT](LICENSE).
