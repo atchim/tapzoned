@@ -15,6 +15,7 @@ categories = ["command-line-utilities"]
 evdev = "0.12"
 serde = { version = "1", features = ["derive"] }
 toml = "0.8"
+x11rb = { version = "0.13", features = ["xtest"] }
 
 [profile.release]
 lto = true

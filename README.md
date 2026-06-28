@@ -9,19 +9,30 @@ physical clickpad press, but on a tap, with no press at all.
 `tapzoned` opens the touchpad's evdev node **read-only** and never grabs it,
 so libinput keeps owning pointer motion and two-finger scroll. It watches for
 a single-finger tap — a contact that lifts quickly without moving — reads
-where it landed, and injects the matching button through a uinput virtual
-pointer:
+where it landed, and clicks the matching button:
 
 - anywhere on the pad → **left**
 - bottom-right corner → **right**
 - small bottom-center patch → **middle**
+
+Two-finger contacts are ignored, so libinput still handles scrolling.
 
 Disable libinput's own (finger-count) tap-to-click so the two don't both
 fire:
 
     xinput set-prop "<your touchpad>" "libinput Tapping Enabled" 0
 
-Two-finger contacts are ignored, so libinput still handles scrolling.
+## 🖱️ Click backends
+
+The click is delivered one of three ways, chosen automatically:
+
+- **XTEST** when `DISPLAY` is set — the X11 way, what `xdotool` uses. No
+  kernel module, no extra device. The default on a normal X session.
+- **uinput** when there is no display — a virtual mouse via `/dev/uinput`.
+  Works under Wayland too, but needs the `uinput` kernel module
+  (`CONFIG_INPUT_UINPUT`) and the udev rule below.
+- **dry run** with `--dry-run` — logs `tap → right` instead of clicking.
+  Needs no injection privileges; use it to check detection and zones.
 
 ## 📦 Install
 
@@ -36,10 +47,15 @@ From source:
 
 ## 🔌 Permissions
 
-`tapzoned` reads `/dev/input/event*` and writes `/dev/uinput`, so it needs
+Reading the touchpad always needs membership in the `input` group:
 
-- membership in the `input` group, and
-- a udev rule granting that group access to `/dev/uinput` — shipped as
+    sudo gpasswd -a "$USER" input   # then log out and back in
+
+That alone is enough for the XTEST and dry-run backends. The **uinput**
+backend additionally needs
+
+- the `uinput` kernel module (`CONFIG_INPUT_UINPUT=m`), and
+- a udev rule granting the `input` group access to `/dev/uinput` — shipped as
   [`udev/99-tapzoned.rules`](udev/99-tapzoned.rules); the ebuild installs it.
 
 ## ⚙️ Configuration
