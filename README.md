@@ -20,7 +20,9 @@ Two-finger contacts are ignored, so libinput still handles scrolling.
 Disable libinput's own (finger-count) tap-to-click so the two don't both
 fire:
 
-    xinput set-prop "<your touchpad>" "libinput Tapping Enabled" 0
+```sh
+xinput set-prop "<your touchpad>" "libinput Tapping Enabled" 0
+```
 
 ## 🖱️ Click backends
 
@@ -38,18 +40,24 @@ The click is delivered one of three ways, chosen automatically:
 
 Gentoo, via the [eslop](https://github.com/atchim/eslop) overlay:
 
-    emerge x11-misc/tapzoned
+```sh
+emerge x11-misc/tapzoned
+```
 
 From source:
 
-    cargo build --release
-    install -Dm755 target/release/tapzoned ~/.local/bin/tapzoned
+```sh
+cargo build --release
+install -Dm755 target/release/tapzoned ~/.local/bin/tapzoned
+```
 
 ## 🔌 Permissions
 
 Reading the touchpad always needs membership in the `input` group:
 
-    sudo gpasswd -a "$USER" input   # then log out and back in
+```sh
+sudo gpasswd -a "$USER" input   # then log out and back in
+```
 
 That alone is enough for the XTEST and dry-run backends. The **uinput**
 backend additionally needs
@@ -68,7 +76,9 @@ omitted key keeps its default.
 
 This repo uses [pre-commit](https://pre-commit.com). After cloning:
 
-    pre-commit install --install-hooks
+```sh
+pre-commit install --install-hooks
+```
 
 The hooks run `cargo fmt` and `cargo clippy -- -D warnings`, format TOML and
 Markdown, and apply a hygiene battery (trailing whitespace, end-of-file fixes,
