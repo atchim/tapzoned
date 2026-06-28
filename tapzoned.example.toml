@@ -1,0 +1,19 @@
+# tapzoned configuration. Copy to ~/.config/tapzoned/config.toml.
+# Every key is optional; an omitted key keeps the default shown here.
+
+# A contact counts as a tap only if it lifts within this many milliseconds.
+tap_max_ms = 180
+
+# ...and never strays farther than this from where it landed, in millimetres.
+move_tolerance_mm = 2.0
+
+# Bottom band, as a fraction of pad height, that holds the right/middle zones.
+# Everything above it is a plain left click.
+zone_height = 0.25
+
+# Width of the bottom-right (right-click) corner, as a fraction of pad width.
+right_width = 0.25
+
+# Width of the centered bottom (middle-click) patch, as a fraction of pad
+# width.
+middle_width = 0.15

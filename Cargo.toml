@@ -1,0 +1,21 @@
+[package]
+name = "tapzoned"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.96"
+description = "Synthesize touchpad clicks from where a single-finger tap lands."
+authors = ["Átila Gama Silva <atchim.gama.silva@gmail.com>"]
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/atchim/tapzoned"
+keywords = ["touchpad", "libinput", "evdev", "uinput"]
+categories = ["command-line-utilities"]
+
+[dependencies]
+evdev = "0.12"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+
+[profile.release]
+lto = true
+strip = true
