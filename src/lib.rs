@@ -34,11 +34,7 @@ pub fn run() -> Fallible<()> {
   let mut clicker = make_clicker(dry_run)?;
 
   let tap_max = Duration::from_millis(cfg.tap_max_ms);
-  let tolerance = if pad.res_x > 0.0 {
-    cfg.move_tolerance_mm * pad.res_x
-  } else {
-    0.05 * pad.range_x
-  };
+  let tolerance = pad.geom.tolerance(cfg.move_tolerance_mm);
 
   // Per-contact candidate-tap state.
   let (mut x, mut y) = (0.0_f32, 0.0_f32);
@@ -77,8 +73,7 @@ pub fn run() -> Fallible<()> {
           } else if let Some(down) = down_at.take() {
             // Contact up: fire if it stayed single, brief, and still.
             if down.elapsed() <= tap_max && !moved && !multi {
-              let nx = ((x - pad.min_x) / pad.range_x).clamp(0.0, 1.0);
-              let ny = ((y - pad.min_y) / pad.range_y).clamp(0.0, 1.0);
+              let (nx, ny) = pad.geom.normalize(x, y);
               clicker.click(zone::resolve(&cfg, nx, ny))?;
             }
           }

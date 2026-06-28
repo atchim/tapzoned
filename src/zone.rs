@@ -54,3 +54,40 @@ pub fn resolve(cfg: &Config, nx: f32, ny: f32) -> Button {
   }
   Button::Left
 }
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn corner_resolves_to_right() {
+    assert!(matches!(
+      resolve(&Config::default(), 0.95, 0.95),
+      Button::Right
+    ));
+  }
+
+  #[test]
+  fn bottom_center_resolves_to_middle() {
+    assert!(matches!(
+      resolve(&Config::default(), 0.5, 0.95),
+      Button::Middle
+    ));
+  }
+
+  #[test]
+  fn upper_pad_resolves_to_left() {
+    assert!(matches!(
+      resolve(&Config::default(), 0.95, 0.1),
+      Button::Left
+    ));
+  }
+
+  #[test]
+  fn bottom_left_corner_resolves_to_left() {
+    assert!(matches!(
+      resolve(&Config::default(), 0.1, 0.95),
+      Button::Left
+    ));
+  }
+}
