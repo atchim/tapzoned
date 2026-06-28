@@ -38,13 +38,7 @@ The click is delivered one of three ways, chosen automatically:
 
 ## 📦 Install
 
-Gentoo, via the [eslop](https://github.com/atchim/eslop) overlay:
-
-```sh
-emerge x11-misc/tapzoned
-```
-
-From source:
+Build from source:
 
 ```sh
 cargo build --release
@@ -64,7 +58,8 @@ backend additionally needs
 
 - the `uinput` kernel module (`CONFIG_INPUT_UINPUT=m`), and
 - a udev rule granting the `input` group access to `/dev/uinput` — shipped as
-  [`udev/99-tapzoned.rules`](udev/99-tapzoned.rules); the ebuild installs it.
+  [`udev/99-tapzoned.rules`](udev/99-tapzoned.rules); copy it into
+  `/etc/udev/rules.d/`.
 
 ## ⚙️ Configuration
 
