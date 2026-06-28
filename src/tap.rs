@@ -3,7 +3,7 @@
 // Button its landing point resolves to. Everything that decides "was that a
 // tap, and where?" lives behind `observe`.
 
-use std::time::{Duration, Instant};
+use std::time::{Duration, SystemTime};
 
 use evdev::{AbsoluteAxisType, InputEvent, InputEventKind, Key};
 
@@ -22,7 +22,7 @@ pub struct TapRecognizer {
   y: f32,
   start_x: f32,
   start_y: f32,
-  down_at: Option<Instant>,
+  down_at: Option<SystemTime>,
   moved: bool,
   multi: bool,
 }
@@ -70,15 +70,21 @@ impl TapRecognizer {
       InputEventKind::Key(key) if key == Key::BTN_TOUCH => {
         if event.value() == 1 {
           // Contact down: arm a fresh candidate tap.
-          self.down_at = Some(Instant::now());
+          self.down_at = Some(event.timestamp());
           self.start_x = self.x;
           self.start_y = self.y;
           self.moved = false;
           self.multi = false;
           None
         } else if let Some(down) = self.down_at.take() {
-          // Contact up: fire if it stayed single, brief, and still.
-          if down.elapsed() <= self.tap_max && !self.moved && !self.multi {
+          // Contact up: fire if it stayed single, brief, and still. Timing is
+          // measured from the kernel event timestamps, not the wall clock, so
+          // it tracks the real gesture and stays immune to processing lag.
+          let held = event
+            .timestamp()
+            .duration_since(down)
+            .unwrap_or(Duration::ZERO);
+          if held <= self.tap_max && !self.moved && !self.multi {
             let (nx, ny) = self.geom.normalize(self.x, self.y);
             Some(zone::resolve(&self.cfg, nx, ny))
           } else {
@@ -123,6 +129,17 @@ mod tests {
 
   fn key(code: Key, value: i32) -> InputEvent {
     InputEvent::new(EventType::KEY, code.0, value)
+  }
+
+  // Re-stamp an event's `timeval`, so a test can set the gap between a
+  // contact's touch-down and touch-up.
+  fn at(event: InputEvent, offset: Duration) -> InputEvent {
+    let mut raw: libc::input_event = *event.as_ref();
+    raw.time = libc::timeval {
+      tv_sec: offset.as_secs() as libc::time_t,
+      tv_usec: i64::from(offset.subsec_micros()) as libc::suseconds_t,
+    };
+    raw.into()
   }
 
   // Replay a sequence, returning the last Button the recognizer fired.
@@ -189,6 +206,32 @@ mod tests {
       key(Key::BTN_TOUCH, 1),
       key(Key::BTN_TOOL_DOUBLETAP, 1),
       key(Key::BTN_TOUCH, 0),
+    ];
+    assert!(replay(&mut rec, &events).is_none());
+  }
+
+  #[test]
+  fn contact_within_tap_max_fires() {
+    let mut rec = TapRecognizer::new(unit_geom(), Config::default());
+    // Default tap_max is 180 ms; lift after 100.
+    let events = [
+      abs(AbsoluteAxisType::ABS_X, 950),
+      abs(AbsoluteAxisType::ABS_Y, 950),
+      at(key(Key::BTN_TOUCH, 1), Duration::ZERO),
+      at(key(Key::BTN_TOUCH, 0), Duration::from_millis(100)),
+    ];
+    assert!(matches!(replay(&mut rec, &events), Some(Button::Right)));
+  }
+
+  #[test]
+  fn contact_held_past_tap_max_does_not_fire() {
+    let mut rec = TapRecognizer::new(unit_geom(), Config::default());
+    // Hold for a full second, well past the 180 ms window.
+    let events = [
+      abs(AbsoluteAxisType::ABS_X, 950),
+      abs(AbsoluteAxisType::ABS_Y, 950),
+      at(key(Key::BTN_TOUCH, 1), Duration::ZERO),
+      at(key(Key::BTN_TOUCH, 0), Duration::from_secs(1)),
     ];
     assert!(replay(&mut rec, &events).is_none());
   }
