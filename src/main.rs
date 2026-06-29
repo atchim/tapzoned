@@ -6,6 +6,12 @@ use tapzoned::config::Config;
 fn main() {
   let cli = Cli::parse();
 
+  // -v/-q set the base level; RUST_LOG overrides it when present.
+  env_logger::Builder::new()
+    .filter_level(cli.verbose.log_level_filter())
+    .parse_default_env()
+    .init();
+
   // defaults < config file < CLI flags.
   let mut cfg = Config::load(cli.config.as_deref());
   cli.merge_into(&mut cfg);
@@ -14,7 +20,7 @@ fn main() {
     match cfg.to_toml() {
       Ok(text) => print!("{text}"),
       Err(err) => {
-        eprintln!("tapzoned: {err}");
+        log::error!("{err}");
         std::process::exit(1);
       }
     }
@@ -22,7 +28,7 @@ fn main() {
   }
 
   if let Err(err) = tapzoned::run(cfg) {
-    eprintln!("tapzoned: {err}");
+    log::error!("{err}");
     std::process::exit(1);
   }
 }

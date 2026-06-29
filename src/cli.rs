@@ -4,6 +4,7 @@
 use std::path::PathBuf;
 
 use clap::Parser;
+use clap_verbosity_flag::{Verbosity, WarnLevel};
 
 use crate::click::Backend;
 use crate::config::Config;
@@ -46,6 +47,9 @@ pub struct Cli {
   /// Print the resolved config (defaults < file < flags) and exit.
   #[arg(short = 'p', long)]
   pub print_config: bool,
+
+  #[command(flatten)]
+  pub verbose: Verbosity<WarnLevel>,
 }
 
 impl Cli {

@@ -44,8 +44,10 @@ pub fn make_clicker(backend: Backend) -> Fallible<Box<dyn Clicker>> {
     Backend::Uinput => Ok(Box::new(Uinput::new()?)),
     Backend::Auto => {
       if std::env::var_os("DISPLAY").is_some() {
+        log::debug!("auto-selected xtest (DISPLAY set)");
         Ok(Box::new(Xtest::new()?))
       } else {
+        log::debug!("auto-selected uinput (no DISPLAY)");
         Ok(Box::new(Uinput::new()?))
       }
     }

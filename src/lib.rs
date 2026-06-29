@@ -27,9 +27,11 @@ pub type Fallible<T> = Result<T, Box<dyn Error>>;
 // reports a tap, deliver the click. libinput keeps owning motion and scroll.
 
 pub fn run(cfg: Config) -> Fallible<()> {
-  let mut pad = pad_from(find_pad().ok_or_else(|| {
+  let device = find_pad().ok_or_else(|| {
     io::Error::new(io::ErrorKind::NotFound, "no clickpad touchpad found")
-  })?)?;
+  })?;
+  log::info!("listening on {}", device.name().unwrap_or("touchpad"));
+  let mut pad = pad_from(device)?;
   let mut clicker = make_clicker(cfg.backend)?;
   let mut recognizer = TapRecognizer::new(pad.geom, cfg);
 
