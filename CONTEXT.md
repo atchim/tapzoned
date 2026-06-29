@@ -27,3 +27,10 @@ _Avoid_: touch, press, gesture
 Opening the touchpad evdev node without grabbing it, so libinput keeps
 driving pointer motion and scroll while `tapzoned` only adds clicks.
 _Avoid_: intercept, grab, hook
+
+**Click backend**:
+The mechanism that delivers a **Tap-zone click** to the system: XTEST
+(through the X server), uinput (a virtual pointer device), or dry-run (logs
+only, injects nothing).
+_Avoid_: input backend (input is the **Passive read** side), output device,
+udev (names only the uinput permission rule)

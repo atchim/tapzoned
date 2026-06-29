@@ -4,6 +4,7 @@
 
 use std::io;
 
+use clap::ValueEnum;
 use evdev::{
   uinput::{VirtualDevice, VirtualDeviceBuilder},
   AttributeSet, EventType, InputEvent, Key, RelativeAxisType,
@@ -16,15 +17,35 @@ pub trait Clicker {
   fn click(&mut self, button: Button) -> Fallible<()>;
 }
 
-// `--dry-run` always wins; otherwise XTEST under X11, falling back to a
-// uinput virtual pointer when there is no display.
-pub fn make_clicker(dry_run: bool) -> Fallible<Box<dyn Clicker>> {
-  if dry_run {
-    Ok(Box::new(DryRun))
-  } else if std::env::var_os("DISPLAY").is_some() {
-    Ok(Box::new(Xtest::new()?))
-  } else {
-    Ok(Box::new(Uinput::new()?))
+/// Which click backend delivers the synthesized button.
+#[derive(Clone, Copy, Debug, Default, ValueEnum)]
+pub enum Backend {
+  /// XTEST under X11, uinput otherwise.
+  #[default]
+  Auto,
+  /// X11 XTEST fake button; needs a reachable X server.
+  Xtest,
+  /// uinput virtual pointer; needs the uinput module and access to it.
+  Uinput,
+  /// Log taps instead of clicking; needs no injection privileges.
+  DryRun,
+}
+
+// Resolve the chosen backend and build it. `Auto` picks XTEST under X11 and
+// uinput otherwise; an explicit backend that cannot initialize is a hard
+// error — only `Auto` ever falls back.
+pub fn make_clicker(backend: Backend) -> Fallible<Box<dyn Clicker>> {
+  match backend {
+    Backend::DryRun => Ok(Box::new(DryRun)),
+    Backend::Xtest => Ok(Box::new(Xtest::new()?)),
+    Backend::Uinput => Ok(Box::new(Uinput::new()?)),
+    Backend::Auto => {
+      if std::env::var_os("DISPLAY").is_some() {
+        Ok(Box::new(Xtest::new()?))
+      } else {
+        Ok(Box::new(Uinput::new()?))
+      }
+    }
   }
 }
 

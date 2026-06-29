@@ -7,13 +7,14 @@
 use std::error::Error;
 use std::io;
 
+pub mod cli;
 pub mod click;
 pub mod config;
 pub mod pad;
 pub mod tap;
 pub mod zone;
 
-use click::make_clicker;
+use click::{make_clicker, Backend};
 use config::Config;
 use pad::{find_pad, pad_from};
 use tap::TapRecognizer;
@@ -25,14 +26,12 @@ pub type Fallible<T> = Result<T, Box<dyn Error>>;
 // Read the pad passively and forward every event to the recognizer; when it
 // reports a tap, deliver the click. libinput keeps owning motion and scroll.
 
-pub fn run() -> Fallible<()> {
-  let dry_run = std::env::args().any(|arg| arg == "--dry-run" || arg == "-n");
-
+pub fn run(backend: Backend) -> Fallible<()> {
   let cfg = Config::load();
   let mut pad = pad_from(find_pad().ok_or_else(|| {
     io::Error::new(io::ErrorKind::NotFound, "no clickpad touchpad found")
   })?)?;
-  let mut clicker = make_clicker(dry_run)?;
+  let mut clicker = make_clicker(backend)?;
   let mut recognizer = TapRecognizer::new(pad.geom, cfg);
 
   loop {
