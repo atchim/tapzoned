@@ -26,15 +26,20 @@ xinput set-prop "<your touchpad>" "libinput Tapping Enabled" 0
 
 ## 🖱️ Click backends
 
-The click is delivered one of three ways, chosen automatically:
+The click is delivered one of three ways. By default `tapzoned` chooses with
+`--backend auto`; pass `--backend` to force one:
 
-- **XTEST** when `DISPLAY` is set — the X11 way, what `xdotool` uses. No
-  kernel module, no extra device. The default on a normal X session.
-- **uinput** when there is no display — a virtual mouse via `/dev/uinput`.
-  Works under Wayland too, but needs the `uinput` kernel module
-  (`CONFIG_INPUT_UINPUT`) and the udev rule below.
-- **dry run** with `--dry-run` — logs `tap → right` instead of clicking.
-  Needs no injection privileges; use it to check detection and zones.
+- **xtest** — the X11 way, what `xdotool` uses (XTEST). No kernel module, no
+  extra device. `auto` picks it when `DISPLAY` is set.
+- **uinput** — a virtual mouse via `/dev/uinput`. Works under Wayland too, but
+  needs the `uinput` kernel module (`CONFIG_INPUT_UINPUT`) and the udev rule
+  below. `auto` picks it when there is no display.
+- **dry-run** — logs `tap → right` instead of clicking; needs no injection
+  privileges, handy for checking detection and zones. Select it with
+  `--backend dry-run` or the shorthand `-n`.
+
+`auto` is the only mode that falls back; an explicit backend that can't start
+(no X server, no `uinput`) is a hard error.
 
 ## 📦 Install
 
@@ -63,9 +68,21 @@ backend additionally needs
 
 ## ⚙️ Configuration
 
-Optional. Copy [`tapzoned.example.toml`](tapzoned.example.toml) to
-`~/.config/tapzoned/config.toml` and tune the tap window and zone sizes; any
-omitted key keeps its default.
+Every setting has a default, an optional key in
+`~/.config/tapzoned/config.toml`, and a command-line flag — applied in that
+order (`defaults < file < flags`). Copy
+[`tapzoned.example.toml`](tapzoned.example.toml) to tune the backend, tap
+window, and zone sizes; any omitted key keeps its default.
+
+```sh
+tapzoned --backend xtest --tap-max-ms 150 --right-width 0.3
+tapzoned --config ./tapzoned.toml   # load an alternate config file
+tapzoned --print-config             # dump the resolved config and exit
+```
+
+A malformed config is logged and ignored (the chain falls back to defaults),
+not fatal. `tapzoned --help` lists every flag; `-v`/`-q` (or `RUST_LOG`) tune
+log verbosity.
 
 ## 🛠️ Development
 

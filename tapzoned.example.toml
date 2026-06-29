@@ -1,5 +1,10 @@
 # tapzoned configuration. Copy to ~/.config/tapzoned/config.toml.
-# Every key is optional; an omitted key keeps the default shown here.
+# Every key is optional; an omitted key keeps the default shown here. Each key
+# is also a command-line flag, which wins over the file.
+
+# Click backend that delivers the synthesized click: "auto" (XTEST under X11,
+# uinput otherwise), "xtest", "uinput", or "dry-run" (log only).
+backend = "auto"
 
 # A contact counts as a tap only if it lifts within this many milliseconds.
 tap_max_ms = 180
