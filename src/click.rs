@@ -18,7 +18,10 @@ pub trait Clicker {
 }
 
 /// Which click backend delivers the synthesized button.
-#[derive(Clone, Copy, Debug, Default, ValueEnum)]
+#[derive(
+  Clone, Copy, Debug, Default, ValueEnum, serde::Serialize, serde::Deserialize,
+)]
+#[serde(rename_all = "kebab-case")]
 pub enum Backend {
   /// XTEST under X11, uinput otherwise.
   #[default]

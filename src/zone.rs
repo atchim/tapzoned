@@ -44,6 +44,7 @@ impl Button {
 // downward, so the right/middle band sits at the high-`ny` edge; everything
 // else — including the whole upper pad — is a left click.
 pub fn resolve(cfg: &Config, nx: f32, ny: f32) -> Button {
+  let (nx, ny) = (f64::from(nx), f64::from(ny));
   if ny >= 1.0 - cfg.zone_height {
     if nx >= 1.0 - cfg.right_width {
       return Button::Right;

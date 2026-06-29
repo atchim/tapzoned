@@ -30,7 +30,7 @@ pub struct TapRecognizer {
 impl TapRecognizer {
   pub fn new(geom: Geometry, cfg: Config) -> Self {
     let tap_max = Duration::from_millis(cfg.tap_max_ms);
-    let tolerance = geom.tolerance(cfg.move_tolerance_mm);
+    let tolerance = geom.tolerance(cfg.move_tolerance_mm as f32);
     Self {
       geom,
       cfg,

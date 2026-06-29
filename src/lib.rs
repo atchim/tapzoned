@@ -14,7 +14,7 @@ pub mod pad;
 pub mod tap;
 pub mod zone;
 
-use click::{make_clicker, Backend};
+use click::make_clicker;
 use config::Config;
 use pad::{find_pad, pad_from};
 use tap::TapRecognizer;
@@ -26,12 +26,11 @@ pub type Fallible<T> = Result<T, Box<dyn Error>>;
 // Read the pad passively and forward every event to the recognizer; when it
 // reports a tap, deliver the click. libinput keeps owning motion and scroll.
 
-pub fn run(backend: Backend) -> Fallible<()> {
-  let cfg = Config::load();
+pub fn run(cfg: Config) -> Fallible<()> {
   let mut pad = pad_from(find_pad().ok_or_else(|| {
     io::Error::new(io::ErrorKind::NotFound, "no clickpad touchpad found")
   })?)?;
-  let mut clicker = make_clicker(backend)?;
+  let mut clicker = make_clicker(cfg.backend)?;
   let mut recognizer = TapRecognizer::new(pad.geom, cfg);
 
   loop {
